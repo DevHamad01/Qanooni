@@ -1,0 +1,18 @@
+/* ============================================
+   Lawyer.ai — Typography System
+   Uses Tailwind's design system variables
+   ============================================ */
+
+/* === Base Typography === */
+body {
+  font-family: var(--font-inter);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* === Code/Mono === */
+code, pre, .text-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875em;
+}
