@@ -1,59 +1,217 @@
-# LawyerAi
+#  Qanooni — AI Legal Assistant for Pakistan
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.0.3.
+### Angular Migration of Qanooni
 
-## Development server
+Lawyer.ai is the Angular implementation of the Qanooni platform, an AI-powered legal assistant designed to help Pakistani citizens understand laws, legal rights, legal procedures, and connect with legal resources through a modern and accessible interface.
 
-To start a local development server, run:
+The project is being developed as a feature-complete Angular migration while preserving the original user experience, design language, workflows, and business functionality.
+
+---
+
+##  Features
+
+## AI Legal Assistant
+
+* Multi-language legal consultation
+* Urdu, Roman Urdu, and English support
+* Context-aware legal responses
+* Markdown rendering
+* Real-time chat experience
+
+###  Document Analysis
+
+* Upload legal documents
+* AI-powered summaries
+* Key clause extraction
+* Rights and obligations analysis
+* Risk and red-flag detection
+
+###  Law Library
+
+* Pakistani laws reference
+* Search and filtering
+* Categorized legal content
+* Easy-to-understand explanations
+
+###  Lawyer Directory
+
+* Search lawyers by specialization
+* City-based filtering
+* Lawyer profiles
+* Consultation information
+
+---
+
+# Architecture
+
+The application follows modern Angular architecture principles:
+
+* Standalone Components
+* Feature-Based Structure
+* Angular Signals
+* RxJS State Management
+* Reactive Forms
+* Route Guards
+* Lazy Loading
+* Service-Oriented Business Logic
+
+---
+
+#  Tech Stack
+
+### Framework
+
+* Angular 20+
+* TypeScript
+
+### UI & Styling
+
+* TailwindCSS
+* PrimeNG
+* Angular CDK
+* Lucide Icons
+
+### State Management
+
+* RxJS
+* Angular Signals
+
+### Forms & Validation
+
+* Angular Reactive Forms
+* Zod Validation
+
+### Networking
+
+* Angular HttpClient
+
+### Markdown Rendering
+
+* ngx-markdown
+
+---
+
+# 📁 Project Structure
+
+```text
+src/
+│
+├── app/
+│   ├── core/
+│   │   ├── guards/
+│   │   ├── services/
+│   │   └── interceptors/
+│   │
+│   ├── layouts/
+│   │   ├── navbar/
+│   │   └── footer/
+│   │
+│   ├── shared/
+│   │   ├── components/
+│   │   ├── directives/
+│   │   └── pipes/
+│   │
+│   ├── features/
+│   │   ├── home/
+│   │   ├── chat/
+│   │   ├── documents/
+│   │   ├── laws/
+│   │   └── lawyers/
+│   │
+│   ├── app.routes.ts
+│   └── app.component.ts
+│
+├── assets/
+├── environments/
+└── styles.scss
+```
+
+---
+
+#  Routes
+
+| Route    | Description       |
+| -------- | ----------------- |
+| /        | Landing Page      |
+| /chat    | AI Legal Chat     |
+| /scan    | Document Analysis |
+| /laws    | Law Library       |
+| /lawyers | Lawyer Directory  |
+
+---
+
+#  Getting Started
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Run Development Server
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Application will be available at:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```text
+http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+### Production Build
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+---
 
-## Running unit tests
+#  UI Philosophy
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+The goal of this Angular implementation is to maintain visual parity with the original Qanooni platform.
 
-```bash
-ng test
-```
+Design principles:
 
-## Running end-to-end tests
+* Clean legal-tech aesthetic
+* Fully responsive layouts
+* Accessible components
+* Smooth animations
+* Tailwind-first styling
+* Consistent spacing and typography
 
-For end-to-end (e2e) testing, run:
+---
 
-```bash
-ng e2e
-```
+#  Security
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+* Route Guards
+* Authentication Services
+* Secure API Communication
+* Input Validation
+* File Validation
+* Error Handling
 
-## Additional Resources
+---
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+#  Multi-Language Support
+
+Supported Languages:
+
+* English
+* Urdu
+* Roman Urdu
+
+The AI assistant automatically adapts responses based on the user's language.
+
+---
+
+
+
+# 📄 License
+
+Private/Internal Project
+
+---
+
+Ye README GitHub par React wali README se kaafi zyada professional lagegi kyunki ye **Angular project ko represent karti hai**, na ke purane React implementation ko.
