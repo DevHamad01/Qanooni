@@ -92,7 +92,7 @@ export class FloatingCardComponent {
             Start Talking to AI
             <lucide-icon [img]="ArrowRightIcon" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform"></lucide-icon>
           </a>
-          <a href="#solution" class="px-7 py-3.5 text-sm font-medium text-foreground border border-border rounded-full hover:bg-secondary transition-all duration-300">
+          <a routerLink="/" fragment="solution" class="px-7 py-3.5 text-sm font-medium text-foreground border border-border rounded-full hover:bg-secondary transition-all duration-300">
             Learn More
           </a>
         </div>

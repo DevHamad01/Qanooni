@@ -28,17 +28,20 @@ import { LucideAngularModule, Scale } from 'lucide-angular';
             <div>
               <h4 class="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">Platform</h4>
               <div class="space-y-3">
-                <a href="#features" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Features</a>
+                <a routerLink="/" fragment="features" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Features</a>
                 <a routerLink="/chat" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">AI Chat</a>
-                <a href="#faq" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">FAQ</a>
+                <a routerLink="/scan" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Document Analysis</a>
+                <a routerLink="/laws" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Law Library</a>
+                <a routerLink="/lawyers" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Find a Lawyer</a>
+                <a routerLink="/" fragment="faq" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">FAQ</a>
               </div>
             </div>
             <div>
               <h4 class="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">Legal</h4>
               <div class="space-y-3">
-                <a href="#" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Privacy Policy</a>
-                <a href="#" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Terms of Service</a>
-                <a href="#" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Disclaimer</a>
+                <a routerLink="/legal" fragment="privacy" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Privacy Policy</a>
+                <a routerLink="/legal" fragment="terms" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Terms of Service</a>
+                <a routerLink="/legal" fragment="disclaimer" class="block text-sm text-foreground/70 hover:text-foreground transition-colors">Disclaimer</a>
               </div>
             </div>
           </div>
@@ -47,7 +50,7 @@ import { LucideAngularModule, Scale } from 'lucide-angular';
         <!-- Bottom -->
         <div class="pt-8 border-t border-border/50 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p class="text-xs text-muted-foreground">
-            © 2026 Qanoon AI. All rights reserved.
+            © {{ year }} Qanoon AI. All rights reserved.
           </p>
           <p class="text-xs text-muted-foreground">
             This is an educational AI tool — not a substitute for professional legal advice.
@@ -59,4 +62,5 @@ import { LucideAngularModule, Scale } from 'lucide-angular';
 })
 export class FooterComponent {
   readonly ScaleIcon = Scale;
+  readonly year = new Date().getFullYear();
 }

@@ -1,10 +1,7 @@
-@if (authService.isLoadingAuth()) {
-  <div class="fixed inset-0 flex items-center justify-center bg-background">
-    <div class="w-8 h-8 border-4 border-border/30 border-t-foreground rounded-full animate-spin"></div>
-  </div>
-} @else {
+@if (!authService.isLoadingAuth()) {
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-foreground focus:text-background">Skip to content</a>
   <app-navbar></app-navbar>
-  <main class="flex-1 w-full">
+  <main id="main" class="flex-1 w-full">
     <router-outlet></router-outlet>
   </main>
   @if (showFooter()) {
