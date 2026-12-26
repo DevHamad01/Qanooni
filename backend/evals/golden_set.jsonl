@@ -1,0 +1,31 @@
+{"id": "fir-refusal", "lang": "english", "question": "The police are refusing to register my FIR. What can I do?", "expected_law": "crpc-1898", "expected_section": "22-A"}
+{"id": "fir-copy", "lang": "english", "question": "Do I have the right to get a copy of the FIR?", "expected_law": "crpc-1898", "expected_section": "154"}
+{"id": "arrest-24h", "lang": "english", "question": "Police arrested my brother two days ago and have not produced him before a magistrate", "expected_law": "crpc-1898", "expected_section": "61"}
+{"id": "pre-arrest-bail", "lang": "english", "question": "How can I get protective bail before arrest in a false case?", "expected_law": "crpc-1898", "expected_section": "498"}
+{"id": "cheque", "lang": "english", "question": "Someone gave me a cheque that bounced. Is it a crime?", "expected_law": "ppc-1860", "expected_section": "489-F"}
+{"id": "fraud-property", "lang": "english", "question": "A dealer took my money for a plot and disappeared", "expected_law": "ppc-1860", "expected_section": "420"}
+{"id": "blackmail-pics", "lang": "english", "question": "Someone is blackmailing me with my private pictures on Instagram", "expected_law": "peca-2016", "expected_section": "21"}
+{"id": "stalking", "lang": "english", "question": "A man keeps messaging me from new accounts after I blocked him", "expected_law": "peca-2016", "expected_section": "24"}
+{"id": "online-fraud", "lang": "english", "question": "I was scammed by a fake online shop and lost money", "expected_law": "peca-2016", "expected_section": "14"}
+{"id": "deposit", "lang": "english", "question": "My landlord won't return my security deposit after I moved out", "expected_law": "tenancy-laws", "expected_section": "deposit"}
+{"id": "eviction-force", "lang": "english", "question": "Landlord cut my electricity to force me out of the house", "expected_law": "tenancy-laws", "expected_section": "Unlawful eviction"}
+{"id": "qabza", "lang": "english", "question": "A land mafia has illegally occupied my plot", "expected_law": "property-transfer", "expected_section": "Illegal Dispossession"}
+{"id": "salary", "lang": "english", "question": "My employer hasn't paid my salary for 3 months", "expected_law": "labour-laws", "expected_section": "Payment of Wages"}
+{"id": "termination", "lang": "english", "question": "I was fired without any notice after five years, am I entitled to gratuity?", "expected_law": "labour-laws", "expected_section": "Gratuity"}
+{"id": "harassment-office", "lang": "english", "question": "My manager is sexually harassing me at the office", "expected_law": "workplace-harassment-2010", "expected_section": "complain"}
+{"id": "khula", "lang": "english", "question": "How can a wife get khula from her husband?", "expected_law": "family-courts-dissolution", "expected_section": "Khula"}
+{"id": "talaq-notice", "lang": "english", "question": "What is the legal procedure for talaq in Pakistan?", "expected_law": "mflo-1961", "expected_section": "7"}
+{"id": "second-marriage", "lang": "english", "question": "My husband married again without my permission", "expected_law": "mflo-1961", "expected_section": "6"}
+{"id": "custody", "lang": "english", "question": "Who gets custody of a 4 year old son after divorce?", "expected_law": "guardians-wards-1890", "expected_section": "Hizanat"}
+{"id": "inheritance-sister", "lang": "english", "question": "My brothers are refusing to give my sister her share in our father's property", "expected_law": "inheritance-succession", "expected_section": "women"}
+{"id": "succession-cert", "lang": "english", "question": "How do I get a succession certificate to withdraw my late father's bank balance?", "expected_law": "inheritance-succession", "expected_section": "Succession certificate"}
+{"id": "defective-product", "lang": "english", "question": "The shop refuses to replace a defective fridge I bought last week", "expected_law": "consumer-protection", "expected_section": "notice"}
+{"id": "contract-breach", "lang": "english", "question": "The other party broke our written agreement, can I claim damages?", "expected_law": "contract-act-1872", "expected_section": "73"}
+{"id": "torture", "lang": "english", "question": "Can police torture someone to get a confession?", "expected_law": "constitution-1973", "expected_section": "14"}
+{"id": "ru-salary", "lang": "roman_urdu", "question": "meri company ne 3 mahine se tankhwah nahi di, kya karoon?", "expected_law": "labour-laws", "expected_section": "Payment of Wages"}
+{"id": "ru-fir", "lang": "roman_urdu", "question": "thanay wale FIR darj nahi kar rahe", "expected_law": "crpc-1898", "expected_section": "22-A"}
+{"id": "ru-khula", "lang": "roman_urdu", "question": "khula lene ka tareeqa kya hai", "expected_law": "family-courts-dissolution", "expected_section": "Khula"}
+{"id": "ru-deposit", "lang": "roman_urdu", "question": "malik makan advance wapas nahi kar raha", "expected_law": "tenancy-laws", "expected_section": "deposit"}
+{"id": "ur-salary", "lang": "urdu", "question": "میری تنخواہ تین مہینے سے نہیں ملی", "expected_law": "labour-laws", "expected_section": ""}
+{"id": "ur-divorce", "lang": "urdu", "question": "طلاق کا قانونی طریقہ کیا ہے؟", "expected_law": "mflo-1961", "expected_section": ""}
+{"id": "ur-cyber", "lang": "urdu", "question": "کوئی میری تصویریں انٹرنیٹ پر پھیلانے کی دھمکی دے رہا ہے", "expected_law": "peca-2016", "expected_section": ""}

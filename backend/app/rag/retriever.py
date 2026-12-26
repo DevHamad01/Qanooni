@@ -20,6 +20,7 @@ from app.core.config import get_settings
 from app.rag.bm25 import BM25Index
 from app.rag.chunking import chunk_corpus
 from app.rag.corpus import get_corpus
+from app.rag.query_expansion import expand_query
 from app.rag.vectorstore import get_laws_store, get_user_docs_store
 
 logger = logging.getLogger(__name__)
@@ -115,6 +116,8 @@ class HybridRetriever:
         queries = [q for q in dict.fromkeys(q.strip() for q in queries) if q]
         if not queries:
             return []
+        expansions = [e for e in (expand_query(q) for q in queries) if e]
+        queries = list(dict.fromkeys(queries + expansions))
         lists: list[list[Document]] = []
         for q in queries:
             lists.append(self._dense(q, s.retrieval_k))
@@ -125,6 +128,8 @@ class HybridRetriever:
         results = [RetrievedChunk(document=d, score=sc) for d, sc in fused]
 
         q = rerank_query or queries[0]
+        if not rerank_query and expansions:
+            q = f"{q} ({expansions[0]})"  # give the English-only cross-encoder something it understands
         # The cross-encoder is English-only: for Urdu-script queries the multilingual fusion ranking is better.
         ascii_ratio = sum(ch.isascii() for ch in q) / max(len(q), 1)
         reranker = get_reranker() if (self.use_reranker and ascii_ratio > 0.7) else None

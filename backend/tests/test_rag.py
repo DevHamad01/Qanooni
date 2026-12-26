@@ -63,3 +63,11 @@ def test_rrf_rewards_agreement_between_retrievers():
 def test_hybrid_retrieval_hits_expected_statute(query, expected_law):
     results = get_retriever().retrieve([query], k=3)
     assert expected_law in [r.document.metadata["law_id"] for r in results]
+
+
+def test_roman_urdu_query_expansion():
+    from app.rag.query_expansion import expand_query
+
+    assert "salary" in expand_query("meri tankhwah nahi mili")
+    assert "landlord" in expand_query("malik makan advance wapas nahi kar raha")
+    assert expand_query("How do I file an FIR?") is None
