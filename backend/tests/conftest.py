@@ -10,7 +10,8 @@ _BACKEND = Path(__file__).resolve().parents[1]
 _TMP = Path(tempfile.mkdtemp(prefix="qanooni-tests-"))
 os.environ["DATA_DIR"] = str(_TMP)
 os.environ["MODEL_CACHE_DIR"] = str(_BACKEND / "data" / "models")
-os.environ["GROQ_API_KEY"] = ""
+os.environ["GROQ_API_KEY"] = ""  # tests never call a real provider
+os.environ["GOOGLE_API_KEY"] = ""
 os.environ["RATE_LIMIT_PER_MINUTE"] = "1000"
 os.environ["ENVIRONMENT"] = "test"
 

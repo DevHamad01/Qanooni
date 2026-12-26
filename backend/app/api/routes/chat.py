@@ -48,14 +48,14 @@ def _serialize_message(m) -> dict | None:
         return {
             "id": m.id,
             "role": "user",
-            "content": m.content,
+            "content": m.text,
             "attachments": m.additional_kwargs.get("attachments", []),
         }
     if isinstance(m, AIMessage):
         return {
             "id": m.id,
             "role": "assistant",
-            "content": m.content,
+            "content": m.text,
             "sources": m.additional_kwargs.get("sources", []),
             "category": m.additional_kwargs.get("category"),
             "suggested_specialization": m.additional_kwargs.get("suggested_specialization"),
@@ -190,10 +190,10 @@ async def chat_stream(req: ChatRequest, request: Request, user: CurrentUser = De
                     if (
                         isinstance(chunk, AIMessageChunk)
                         and meta.get("langgraph_node") in ("generate", "respond_direct")
-                        and chunk.content
+                        and chunk.text
                     ):
                         streamed_tokens += 1
-                        yield ev("token", {"text": chunk.content})
+                        yield ev("token", {"text": chunk.text})
                     continue
                 for node, update in (payload or {}).items():
                     if not isinstance(update, dict):
@@ -226,8 +226,8 @@ async def chat_stream(req: ChatRequest, request: Request, user: CurrentUser = De
 
         if final is None:
             return
-        if streamed_tokens == 0 and final.content:  # model didn't stream (e.g. fallback) -> send whole answer
-            yield ev("token", {"text": final.content})
+        if streamed_tokens == 0 and final.text:  # model didn't stream (e.g. fallback) -> send whole answer
+            yield ev("token", {"text": final.text})
         get_store().touch_session(session["id"], added_messages=2)
         payload = _serialize_message(final) or {}
         logger.info(

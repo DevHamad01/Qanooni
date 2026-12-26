@@ -11,7 +11,7 @@ export function renderMarkdown(text: string, withCitations = true): string {
   let html = DOMPurify.sanitize(raw, { USE_PROFILES: { html: true } });
   if (withCitations) {
     // only touch text nodes (not inside tags): [1], [2][3]
-    html = html.replace(/\[(\d{1,2})\](?![^<]*>)/g, '<sup class="cite" data-cite="$1" title="Source $1">$1</sup>');
+    html = html.replace(/[\[【［]\s*(\d{1,2})\s*[\]】］](?![^<]*>)/g, '<sup class="cite" data-cite="$1" title="Source $1">$1</sup>');
   }
   // open links in a new tab
   return html.replace(/<a /g, '<a target="_blank" rel="noopener noreferrer" ');

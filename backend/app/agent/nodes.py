@@ -35,6 +35,28 @@ _GREETING = re.compile(
     re.IGNORECASE,
 )
 _URDU_SCRIPT = re.compile(r"[\u0600-\u06FF]")
+_ALT_CITATION = re.compile(r"[【\[［]\s*(\d{1,2})\s*[】\]］]")
+_CITED = re.compile(r"\[(\d{1,2})\]")
+
+
+def normalize_citations(text: str) -> str:
+    """Some models cite as 【1】 or ［1］; the UI and history expect plain [1]."""
+    return _ALT_CITATION.sub(r"[\1]", text)
+
+
+def _answer_category(answer: str, sources: list[dict]) -> str | None:
+    """Legal category the answer actually relies on: the most-cited law category (ties -> best-ranked source).
+    More reliable than the up-front classifier, e.g. a tenancy question classified as "Civil" but answered
+    from the Rent Act (Property)."""
+    cited = {int(n) for n in _CITED.findall(answer)}
+    laws = [s for s in sources if s.get("kind", "law") == "law" and s.get("category")]
+    pool = [s for s in laws if s["index"] in cited] or laws[:1]
+    if not pool:
+        return None
+    counts: dict[str, int] = {}
+    for s in pool:
+        counts[s["category"]] = counts.get(s["category"], 0) + 1
+    return max(counts, key=lambda c: (counts[c], -min(s["index"] for s in pool if s["category"] == c)))
 
 
 # ---------------------------------------------------------------------------------------------- helpers
@@ -49,7 +71,7 @@ def _recent(messages: list[AnyMessage], n: int) -> list[AnyMessage]:
 def _last_user_text(state: AgentState) -> str:
     for m in reversed(state.get("messages", [])):
         if isinstance(m, HumanMessage):
-            return str(m.content)
+            return m.text
     return ""
 
 
@@ -57,7 +79,7 @@ def _transcript(messages: list[AnyMessage], max_chars: int = 600) -> str:
     lines = []
     for m in messages:
         role = "User" if isinstance(m, HumanMessage) else "Assistant"
-        text = str(m.content)
+        text = m.text
         lines.append(f"{role}: {text[:max_chars]}{'…' if len(text) > max_chars else ''}")
     return "\n".join(lines)
 
@@ -74,6 +96,16 @@ def heuristic_analysis(text: str, has_docs: bool) -> QueryAnalysis:
         standalone_question=text,
         search_queries=[text[:300]],
     )
+
+
+def _correct_language(text: str, predicted: str) -> str:
+    """Script is a hard signal small models sometimes miss: Urdu written in Latin letters is Roman Urdu,
+    and anything containing Arabic-script Urdu should be answered in Urdu script."""
+    if _URDU_SCRIPT.search(text):
+        return "urdu"
+    if predicted == "urdu":
+        return "roman_urdu"
+    return predicted
 
 
 def _chunk_to_dict(c: RetrievedChunk) -> dict:
@@ -120,6 +152,7 @@ async def analyze(state: AgentState) -> dict:
             analysis = heuristic_analysis(text, has_docs)
     if has_docs and analysis.intent != "legal_question":
         analysis.intent = "legal_question"
+    analysis.language = _correct_language(text, analysis.language)
     queries = [q for q in analysis.search_queries if q.strip()][:3] or [analysis.standalone_question or text]
     logger.info(
         "analysis intent=%s lang=%s category=%s emergency=%s queries=%s",
@@ -241,15 +274,16 @@ async def generate(state: AgentState) -> dict:
     messages = [
         SystemMessage(system),
         *previous,
-        HumanMessage(f"{context}\n\nUser question: {latest.content}"),
+        HumanMessage(f"{context}\n\nUser question: {latest.text}"),
     ]
     llm = get_llm_provider().get_main_with_fallback()
     response = await llm.ainvoke(messages)
-    category = state.get("category")
+    content = normalize_citations(response.text)
+    category = _answer_category(content, sources) or state.get("category")
     return {
         "messages": [
             AIMessage(
-                content=str(response.content),
+                content=content,
                 additional_kwargs={
                     "sources": sources,
                     "category": category,
@@ -270,4 +304,4 @@ async def respond_direct(state: AgentState) -> dict:
             HumanMessage(_last_user_text(state)),
         ]
     )
-    return {"messages": [AIMessage(content=str(response.content), additional_kwargs={"sources": []})]}
+    return {"messages": [AIMessage(content=response.text, additional_kwargs={"sources": []})]}

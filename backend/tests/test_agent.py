@@ -86,3 +86,18 @@ def test_heuristic_detects_urdu_script_and_greetings():
     assert heuristic_analysis("میرا مسئلہ", False).language == "urdu"
     assert heuristic_analysis("hello!", False).intent == "greeting"
     assert heuristic_analysis("hello", True).intent == "legal_question"
+
+
+def test_normalize_citations_and_answer_category():
+    from app.agent.nodes import _answer_category, normalize_citations
+
+    assert normalize_citations("Rent is due【1】 and appeal ［2］ lies.") == "Rent is due[1] and appeal [2] lies."
+    sources = [
+        {"index": 1, "kind": "law", "category": "Property"},
+        {"index": 2, "kind": "law", "category": "Civil"},
+        {"index": 3, "kind": "user_doc", "category": None},
+    ]
+    assert _answer_category("tenant must pay [1]", sources) == "Property"
+    assert _answer_category("contract [2] and [2]", sources) == "Civil"
+    assert _answer_category("no citations at all", sources) == "Property"  # best-ranked law
+    assert _answer_category("x", []) is None

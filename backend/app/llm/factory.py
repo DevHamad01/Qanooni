@@ -1,10 +1,13 @@
 """LLM factory.
 
 Principles applied here:
-* Provider-agnostic: models are created through ``init_chat_model`` so switching Groq -> OpenAI/
-  Anthropic is a config change, not a code change.
-* Model routing: a small, fast model does routing/rewriting/grading; the large model writes answers.
-* Resilience: bounded retries + timeouts and an optional fallback model.
+* Provider-agnostic: models are created through ``init_chat_model`` from ``"provider:model"`` specs, so
+  adding or swapping a provider (Groq, Google Gemini, OpenAI, ...) is a config change, not a code change.
+* Model routing: a small, fast model does routing/rewriting/grading; the large model writes answers;
+  a multimodal model does OCR.
+* Resilience: every role is a chain of candidates across providers. Each is tried with a bounded
+  timeout/retry budget and on failure (outage, rate limit, model removed) the next provider takes over
+  via ``Runnable.with_fallbacks``. Structured-output chains fail over the same way.
 """
 
 from __future__ import annotations
@@ -24,18 +27,28 @@ logger = logging.getLogger(__name__)
 
 ModelKind = Literal["main", "fast", "vision"]
 
+_MAX_TOKENS: dict[str, int | None] = {"fast": 1024, "vision": 4096, "main": None}
 
-def _build(settings: Settings, model: str, *, temperature: float, max_tokens: int) -> BaseChatModel:
+
+def _build(settings: Settings, provider: str, model: str, *, temperature: float, max_tokens: int) -> BaseChatModel:
     kwargs: dict = {
         "model": model,
-        "model_provider": settings.llm_provider,
+        "model_provider": provider,
         "temperature": temperature,
-        "max_tokens": max_tokens,
         "timeout": settings.llm_timeout_s,
         "max_retries": settings.llm_max_retries,
     }
-    if settings.llm_provider == "groq":
-        kwargs["api_key"] = settings.groq_api_key
+    key = settings.provider_key(provider)
+    if provider == "groq":
+        kwargs |= {"api_key": key, "max_tokens": max_tokens}
+        if model.startswith("openai/gpt-oss"):
+            # reasoning models: keep the hidden chain-of-thought short so it doesn't eat the token budget
+            kwargs |= {"reasoning_effort": "low", "max_tokens": max_tokens + 1024}
+    elif provider == "google_genai":
+        # thinking tokens count against max_output_tokens on Gemini, so leave headroom
+        kwargs |= {"google_api_key": key, "max_output_tokens": max_tokens + 2048}
+    else:
+        kwargs["max_tokens"] = max_tokens
     return init_chat_model(**kwargs)
 
 
@@ -49,30 +62,37 @@ class LLMProvider:
     def configured(self) -> bool:
         return self.settings.llm_configured
 
-    def get(self, kind: ModelKind = "main", *, temperature: float | None = None) -> Runnable:
+    def candidates(self, kind: ModelKind) -> list[tuple[str, str]]:
+        s = self.settings
+        specs = {"main": s.llm_main_models, "fast": s.llm_fast_models, "vision": s.llm_vision_models}[kind]
+        return s.available_models(specs)
+
+    def models(self, kind: ModelKind = "main", *, temperature: float | None = None) -> list[BaseChatModel]:
         if not self.configured:
             raise LLMNotConfiguredError()
         s = self.settings
-        temp = s.llm_temperature if temperature is None else temperature
-        if kind == "fast":
-            return _build(s, s.llm_fast_model, temperature=0.0, max_tokens=1024)
-        if kind == "vision":
-            return _build(s, s.llm_vision_model, temperature=0.0, max_tokens=4096)
-        primary = _build(s, s.llm_model, temperature=temp, max_tokens=s.llm_max_tokens)
-        return primary
+        cands = self.candidates(kind)
+        if not cands:
+            raise LLMNotConfiguredError(f"No model with a configured API key for the '{kind}' role.")
+        temp = 0.0 if kind != "main" else (s.llm_temperature if temperature is None else temperature)
+        max_tokens = _MAX_TOKENS[kind] or s.llm_max_tokens
+        return [_build(s, p, m, temperature=temp, max_tokens=max_tokens) for p, m in cands]
 
+    def get(self, kind: ModelKind = "main", *, temperature: float | None = None) -> Runnable:
+        """The model for ``kind`` with automatic cross-provider failover."""
+        primary, *rest = self.models(kind, temperature=temperature)
+        return primary.with_fallbacks(rest) if rest else primary
+
+    # kept for call-site readability: the main model always fails over now
     def get_main_with_fallback(self, *, temperature: float | None = None) -> Runnable:
-        primary = self.get("main", temperature=temperature)
-        s = self.settings
-        if s.llm_fallback_model and s.llm_fallback_model != s.llm_model:
-            fallback = _build(
-                s,
-                s.llm_fallback_model,
-                temperature=s.llm_temperature if temperature is None else temperature,
-                max_tokens=s.llm_max_tokens,
-            )
-            return primary.with_fallbacks([fallback])
-        return primary
+        return self.get("main", temperature=temperature)
+
+    def structured(self, schema: type, kind: ModelKind = "fast") -> Runnable:
+        primary, *rest = [m.with_structured_output(schema) for m in self.models(kind)]
+        return primary.with_fallbacks(rest) if rest else primary
+
+    def describe(self) -> dict:
+        return {kind: [f"{p}:{m}" for p, m in self.candidates(kind)] for kind in ("main", "fast", "vision")}
 
 
 _provider: LLMProvider | None = None
@@ -94,9 +114,9 @@ def set_llm_provider(provider: LLMProvider | None) -> None:
 
 @lru_cache(maxsize=32)
 def _cached_structured(kind: str, schema: type) -> Runnable:  # pragma: no cover - thin cache
-    return get_llm_provider().get(kind).with_structured_output(schema)  # type: ignore[arg-type]
+    return get_llm_provider().structured(schema, kind)  # type: ignore[arg-type]
 
 
 def structured_llm(schema: type, kind: ModelKind = "fast") -> Runnable:
-    """A model that returns instances of ``schema`` (Pydantic) via tool/JSON calling."""
+    """A model that returns instances of ``schema`` (Pydantic), failing over across providers."""
     return _cached_structured(kind, schema)

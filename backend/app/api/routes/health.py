@@ -17,7 +17,7 @@ async def health() -> dict:
     return {
         "status": "ok",
         "llm_configured": get_llm_provider().configured,
-        "llm": {"provider": s.llm_provider, "model": s.llm_model, "fast_model": s.llm_fast_model},
+        "llm": get_llm_provider().describe(),
         "index": {"ready": idx["ready"], "chunks": idx["chunks"], "laws": idx["laws"]},
         "embedding_model": s.embedding_model,
         "reranker": s.rerank_model if s.rerank_enabled else None,

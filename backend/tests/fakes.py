@@ -86,6 +86,9 @@ class FakeProvider(LLMProvider):
     def get_main_with_fallback(self, *, temperature=None):
         return self.model
 
+    def structured(self, schema, kind="fast"):
+        return self.model.with_structured_output(schema)
+
 
 def make_fake(**overrides) -> FakeChatModel:
     structured = {

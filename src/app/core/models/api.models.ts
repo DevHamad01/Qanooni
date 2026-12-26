@@ -124,7 +124,8 @@ export interface Lawyer {
 export interface HealthStatus {
   status: string;
   llm_configured: boolean;
-  llm: { provider: string; model: string; fast_model: string };
+  /** "provider:model" candidates per role, in failover order */
+  llm: { main: string[]; fast: string[]; vision: string[] };
   index: { ready: boolean; chunks: number; laws: number };
   auth: { firebase: boolean; required: boolean };
 }

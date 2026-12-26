@@ -61,15 +61,25 @@ Angular SPA ──/api (SSE)──► FastAPI
   agent rewrites the search query once. If there is still no usable context, it says so instead of guessing.
 - **Structured outputs.** Query analysis, relevance grading, query rewriting and document analysis return
   Pydantic schemas.
-- **Model routing and resilience.** A fast 8B model handles analysis and grading, a 70B model handles answers,
-  and a fallback model takes over on provider errors (all through LangChain `init_chat_model`). Every LLM step
-  has a heuristic fallback, and the context window is trimmed to fit.
+- **Multi-provider model routing with failover.** Each role has an ordered list of `provider:model`
+  candidates, and every call fails over to the next provider on errors such as an outage, a rate limit or a
+  removed model:
+
+  | Role | Used for | Chain |
+  | --- | --- | --- |
+  | main | answers, document analysis | Groq `gpt-oss-120b` → Gemini 3.5 Flash-Lite → Gemini 3.5 Flash |
+  | fast | query analysis, grading, rewriting | Groq `gpt-oss-20b` → Gemini 3.5 Flash-Lite |
+  | vision | OCR of photos and scans | Gemini 3.5 Flash → Gemini 3.5 Flash-Lite |
+
+  Providers without a key are skipped. Every chain can be changed in `.env`, and every LLM step also has a
+  heuristic fallback. The context window is trimmed to fit, and citations and language labels are
+  normalised deterministically after the model responds.
 - **Versioned prompts** live in `backend/app/llm/prompts.py`.
 - **Idempotent ingestion.** The index is rebuilt only when the corpus content fingerprint changes.
 - **Evaluation.** A golden set of 31 English, Roman Urdu and Urdu questions measures hit@k, MRR and section
   hits; an optional LLM judge scores faithfulness, relevance and citation validity (see
   [`backend/evals/`](backend/evals/README.md)).
-- **Testing.** 38 offline tests use a fake chat model, so CI never calls a paid API.
+- **Testing.** 46 offline tests use a fake chat model, so CI never calls a paid API.
 - **Production basics.**
   - SSE streaming that stops when the client disconnects.
   - Per-user rate limiting and data scoping.
@@ -77,7 +87,7 @@ Angular SPA ──/api (SSE)──► FastAPI
   - Structured JSON logs with request IDs.
   - Typed error responses.
   - Optional LangSmith tracing.
-  - The LLM key never reaches the browser.
+  - API keys never reach the browser.
 
 ### Retrieval quality (golden set)
 
@@ -94,12 +104,12 @@ Angular SPA ──/api (SSE)──► FastAPI
 
 - Node.js 22.22+ or 24.15+, and npm
 - Python 3.12 with [uv](https://docs.astral.sh/uv/)
-- A free [Groq API key](https://console.groq.com/keys) for chat and document analysis
+- An API key for [Groq](https://console.groq.com/keys), [Google Gemini](https://aistudio.google.com/apikey) or both (both gives automatic failover). Image OCR needs Gemini.
 
 ### 1. Configure
 
 ```bash
-cp .env.example .env        # then set GROQ_API_KEY (Firebase values are optional)
+cp .env.example .env        # set GROQ_API_KEY and/or GOOGLE_API_KEY (Firebase is optional)
 ```
 
 Both the backend and the Angular build read the repo-root `.env`. Only public values (Firebase web config,
@@ -135,7 +145,7 @@ The same tasks are available as npm scripts from the repo root:
 | `npm run api:eval` | Retrieval evaluation on the golden set |
 | `npm run build` | Production build of the web app |
 
-Without a `GROQ_API_KEY`, the law library and lawyer directory still work. Chat and document analysis
+Without any LLM key, the law library and lawyer directory still work. Chat and document analysis
 return a clear "AI model is not configured" message.
 
 ---

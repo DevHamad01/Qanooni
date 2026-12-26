@@ -101,7 +101,7 @@ async def _image(data: bytes, ext: str) -> Extracted:
         ]
     )
     resp = await llm.ainvoke([msg])
-    text = str(resp.content).strip()
+    text = resp.text.strip()
     if len(text) < 10:
         raise ValidationError("No readable text was found in this image. Try a clearer, well-lit photo.")
     return Extracted(text, 1, mime)

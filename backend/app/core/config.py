@@ -26,18 +26,25 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     cors_origins: list[str] = ["http://localhost:4200", "http://127.0.0.1:4200"]
 
-    # --- LLM (provider-agnostic via langchain init_chat_model) ------------------------------
+    # --- LLM (multi-provider via langchain init_chat_model) ---------------------------------
+    # Each role is an ordered list of "provider:model" candidates. Candidates whose provider has no
+    # API key are skipped; the rest are chained so a provider outage fails over to the next one.
     groq_api_key: str | None = None
-    llm_provider: str = "groq"
-    # Large model: final answers + document analysis. Small model: routing, rewriting, grading.
-    llm_model: str = "llama-3.3-70b-versatile"
-    llm_fast_model: str = "llama-3.1-8b-instant"
-    llm_fallback_model: str | None = "openai/gpt-oss-120b"
-    llm_vision_model: str = "meta-llama/llama-4-scout-17b-16e-instruct"
+    google_api_key: str | None = None
+    # Large model: final answers + document analysis.
+    llm_main_models: list[str] = [
+        "groq:openai/gpt-oss-120b",
+        "google_genai:gemini-3.5-flash-lite",
+        "google_genai:gemini-3.5-flash",
+    ]
+    # Small model: query analysis, relevance grading, query rewriting, summaries.
+    llm_fast_models: list[str] = ["groq:openai/gpt-oss-20b", "google_genai:gemini-3.5-flash-lite"]
+    # Multimodal model: OCR of photographed / scanned documents.
+    llm_vision_models: list[str] = ["google_genai:gemini-3.5-flash", "google_genai:gemini-3.5-flash-lite"]
     llm_temperature: float = 0.2
     llm_max_tokens: int = 2048
     llm_timeout_s: float = 60.0
-    llm_max_retries: int = 2
+    llm_max_retries: int = 1  # per provider; failover to the next provider handles the rest
 
     # --- RAG -------------------------------------------------------------------------------
     knowledge_base_dir: Path = BACKEND_DIR / "knowledge_base" / "laws"
@@ -66,11 +73,22 @@ class Settings(BaseSettings):
     # --- Observability (LangSmith is picked up automatically from LANGSMITH_* env vars) ---
     langsmith_tracing: bool = False
 
+    def provider_key(self, provider: str) -> str | None:
+        """API key for a provider, or None when it is missing / still the .env.example placeholder."""
+        key = {"groq": self.groq_api_key, "google_genai": self.google_api_key}.get(provider)
+        return key if key and not key.startswith("your_") else None
+
+    def available_models(self, models: list[str]) -> list[tuple[str, str]]:
+        out = []
+        for spec in models:
+            provider, _, model = spec.partition(":")
+            if model and self.provider_key(provider):
+                out.append((provider, model))
+        return out
+
     @property
     def llm_configured(self) -> bool:
-        if self.llm_provider == "groq":
-            return bool(self.groq_api_key) and not self.groq_api_key.startswith("your_")
-        return True
+        return bool(self.available_models(self.llm_main_models))
 
     @property
     def chroma_dir(self) -> Path:

@@ -47,7 +47,7 @@ async def _condense(text: str) -> str:
             resp = await llm.ainvoke(
                 [SystemMessage(prompts.MAP_SUMMARY_SYSTEM), HumanMessage(f"<part n={i + 1}>\n{part}\n</part>")]
             )
-            return f"[Part {i + 1}/{len(parts)}]\n{resp.content}"
+            return f"[Part {i + 1}/{len(parts)}]\n{resp.text}"
 
     summaries = await asyncio.gather(*(summarise(i, p) for i, p in enumerate(parts)))
     logger.info("map-reduce condensed %d chars into %d parts", len(text), len(parts))
