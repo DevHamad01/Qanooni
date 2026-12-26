@@ -50,12 +50,22 @@ def eval_retrieval(items: list[dict], k: int = 5) -> dict:
         law_ids = [r.document.metadata["law_id"] for r in results]
         rank = next((i + 1 for i, lid in enumerate(law_ids) if lid == it["expected_law"]), None)
         sec_hit = any(
-            r.document.metadata["law_id"] == it["expected_law"] and _section_match(r.document.metadata, it["expected_section"])
+            r.document.metadata["law_id"] == it["expected_law"]
+            and _section_match(r.document.metadata, it["expected_section"])
             for r in results
         )
-        rows.append({"id": it["id"], "lang": it["lang"], "rank": rank, "section_hit": sec_hit if it["expected_section"] else None,
-                     "top": [f"{r.document.metadata['short_title']} | {r.document.metadata['section']}" for r in results[:3]],
-                     "ms": round(ms)})
+        rows.append(
+            {
+                "id": it["id"],
+                "lang": it["lang"],
+                "rank": rank,
+                "section_hit": sec_hit if it["expected_section"] else None,
+                "top": [
+                    f"{r.document.metadata['short_title']} | {r.document.metadata['section']}" for r in results[:3]
+                ],
+                "ms": round(ms),
+            }
+        )
 
     def summarize(rs: list[dict]) -> dict:
         n = len(rs)
@@ -116,16 +126,29 @@ async def eval_generation(items: list[dict]) -> dict:
         valid_citations = all(1 <= n <= len(sources) for n in cited)
         src_text = "\n\n".join(f"[{s['index']}] {s['title']} — {s['section']}: {s['snippet']}" for s in sources)
         verdict: JudgeVerdict = await judge.ainvoke(
-            [SystemMessage(JUDGE_SYSTEM),
-             HumanMessage(f"QUESTION:\n{it['question']}\n\nSOURCES:\n{src_text or '(none)'}\n\nANSWER:\n{msg.content}")]
+            [
+                SystemMessage(JUDGE_SYSTEM),
+                HumanMessage(
+                    f"QUESTION:\n{it['question']}\n\nSOURCES:\n{src_text or '(none)'}\n\nANSWER:\n{msg.content}"
+                ),
+            ]
         )
-        rows.append({
-            "id": it["id"], "lang": it["lang"], "latency_s": round(latency, 2), "sources": len(sources),
-            "citations": sorted(cited), "valid_citations": valid_citations, "has_citation": bool(cited),
-            "expected_law_retrieved": any(s.get("law_id") == it["expected_law"] for s in sources),
-            **verdict.model_dump(),
-        })
-        print(f"  {it['id']:<20} faith={verdict.faithfulness} rel={verdict.relevance} cites={sorted(cited)} {latency:.1f}s")
+        rows.append(
+            {
+                "id": it["id"],
+                "lang": it["lang"],
+                "latency_s": round(latency, 2),
+                "sources": len(sources),
+                "citations": sorted(cited),
+                "valid_citations": valid_citations,
+                "has_citation": bool(cited),
+                "expected_law_retrieved": any(s.get("law_id") == it["expected_law"] for s in sources),
+                **verdict.model_dump(),
+            }
+        )
+        print(
+            f"  {it['id']:<20} faith={verdict.faithfulness} rel={verdict.relevance} cites={sorted(cited)} {latency:.1f}s"
+        )
     n = len(rows)
     return {
         "n": n,

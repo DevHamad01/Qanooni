@@ -34,9 +34,15 @@ def test_tokenizer_keeps_section_numbers():
 
 
 def test_bm25_finds_exact_section():
-    docs = [Document(page_content=t) for t in (
-        "Section 489-F dishonestly issuing a cheque", "Section 379 theft", "Section 420 cheating", "Khula decree",
-    )]
+    docs = [
+        Document(page_content=t)
+        for t in (
+            "Section 489-F dishonestly issuing a cheque",
+            "Section 379 theft",
+            "Section 420 cheating",
+            "Khula decree",
+        )
+    ]
     hits = BM25Index(docs).search("489-F cheque", k=2)
     assert hits[0][0].page_content.startswith("Section 489-F")
 

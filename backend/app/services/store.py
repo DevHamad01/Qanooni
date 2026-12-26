@@ -72,9 +72,7 @@ class Store:
         return dict(rows[0]) if rows else None
 
     def list_sessions(self, user_id: str, limit: int = 50) -> list[dict]:
-        rows = self._exec(
-            "SELECT * FROM sessions WHERE user_id=? ORDER BY updated_at DESC LIMIT ?", (user_id, limit)
-        )
+        rows = self._exec("SELECT * FROM sessions WHERE user_id=? ORDER BY updated_at DESC LIMIT ?", (user_id, limit))
         return [dict(r) for r in rows]
 
     def touch_session(self, sid: str, *, title: str | None = None, added_messages: int = 0) -> None:

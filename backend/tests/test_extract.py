@@ -9,7 +9,7 @@ from app.documents.extract import extract_text
 
 
 async def test_txt_and_csv():
-    assert (await extract_text("a.txt", "Salam duniya".encode())).text == "Salam duniya"
+    assert (await extract_text("a.txt", b"Salam duniya")).text == "Salam duniya"
     csv = await extract_text("a.csv", b"name,amount\nAli,500\n")
     assert "Ali | 500" in csv.text
 

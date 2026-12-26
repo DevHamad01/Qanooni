@@ -40,9 +40,7 @@ def setup_logging(level: str = "INFO", json_logs: bool = False) -> None:
     if json_logs:
         handler.setFormatter(JsonFormatter())
     else:
-        handler.setFormatter(
-            logging.Formatter("%(asctime)s %(levelname)-7s [%(request_id)s] %(name)s: %(message)s")
-        )
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)-7s [%(request_id)s] %(name)s: %(message)s"))
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level.upper())
@@ -52,5 +50,6 @@ def setup_logging(level: str = "INFO", json_logs: bool = False) -> None:
 
 def log_event(logger: logging.Logger, msg: str, **fields) -> None:
     """Log a message with structured key/value fields (rendered by JsonFormatter)."""
-    logger.info(msg + (" " + " ".join(f"{k}={v}" for k, v in fields.items()) if fields else ""),
-                extra={"extra_fields": fields})
+    logger.info(
+        msg + (" " + " ".join(f"{k}={v}" for k, v in fields.items()) if fields else ""), extra={"extra_fields": fields}
+    )

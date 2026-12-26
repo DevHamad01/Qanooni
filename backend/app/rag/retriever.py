@@ -160,7 +160,10 @@ class HybridRetriever:
         results = results[:k]
         logger.info(
             "retrieval queries=%d candidates=%d returned=%d ms=%.0f",
-            len(queries), len(fused), len(results), (time.perf_counter() - t0) * 1000,
+            len(queries),
+            len(fused),
+            len(results),
+            (time.perf_counter() - t0) * 1000,
         )
         return results
 

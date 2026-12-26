@@ -118,8 +118,9 @@ def get_rate_limiter() -> RateLimiter:
     return _limiter
 
 
-async def rate_limited_user(request: Request, authorization: str | None = Header(default=None),
-                            x_guest_id: str | None = Header(default=None)) -> CurrentUser:
+async def rate_limited_user(
+    request: Request, authorization: str | None = Header(default=None), x_guest_id: str | None = Header(default=None)
+) -> CurrentUser:
     user = await get_current_user(authorization, x_guest_id)
     ip = request.client.host if request.client else "unknown"
     get_rate_limiter().check(f"{user.id}|{ip}")

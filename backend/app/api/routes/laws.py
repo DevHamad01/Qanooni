@@ -17,8 +17,9 @@ CATEGORY_ORDER = ["Constitutional", "Criminal", "Civil", "Family", "Property", "
 @router.get("/laws")
 async def list_laws(category: str | None = None) -> dict:
     laws = [d.summary() for d in get_corpus() if not category or d.category == category]
-    laws.sort(key=lambda d: (CATEGORY_ORDER.index(d["category"]) if d["category"] in CATEGORY_ORDER else 99,
-                             d["year"] or 0))
+    laws.sort(
+        key=lambda d: (CATEGORY_ORDER.index(d["category"]) if d["category"] in CATEGORY_ORDER else 99, d["year"] or 0)
+    )
     return {"categories": CATEGORY_ORDER, "laws": laws}
 
 

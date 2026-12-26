@@ -66,7 +66,8 @@ class LLMProvider:
         s = self.settings
         if s.llm_fallback_model and s.llm_fallback_model != s.llm_model:
             fallback = _build(
-                s, s.llm_fallback_model,
+                s,
+                s.llm_fallback_model,
                 temperature=s.llm_temperature if temperature is None else temperature,
                 max_tokens=s.llm_max_tokens,
             )

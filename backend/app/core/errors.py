@@ -21,9 +21,7 @@ class LLMNotConfiguredError(AppError):
     code = "llm_not_configured"
 
     def __init__(self) -> None:
-        super().__init__(
-            "The AI model is not configured on the server. Set GROQ_API_KEY in the .env file and restart."
-        )
+        super().__init__("The AI model is not configured on the server. Set GROQ_API_KEY in the .env file and restart.")
 
 
 class LLMUnavailableError(AppError):

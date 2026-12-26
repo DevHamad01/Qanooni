@@ -75,8 +75,13 @@ def create_app(*, checkpointer: BaseCheckpointSaver | None = None, run_ingest: b
             request_id_var.reset(token)
         response.headers["X-Request-Id"] = rid
         if request.url.path != "/api/health":
-            logger.info("%s %s -> %s %.0fms", request.method, request.url.path, response.status_code,
-                        (time.perf_counter() - t0) * 1000)
+            logger.info(
+                "%s %s -> %s %.0fms",
+                request.method,
+                request.url.path,
+                response.status_code,
+                (time.perf_counter() - t0) * 1000,
+            )
         return response
 
     @app.exception_handler(AppError)

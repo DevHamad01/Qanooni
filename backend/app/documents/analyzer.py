@@ -71,7 +71,9 @@ async def analyze_text(text: str, *, filename: str = "pasted text", language: st
     result: DocumentAnalysis = await llm.ainvoke(
         [
             SystemMessage(prompts.DOCUMENT_ANALYSIS_SYSTEM.format(language_name=language_name)),
-            HumanMessage(f"{context}\n\n<user_document filename=\"{filename}\"{condensed_attr}>\n{working}\n</user_document>"),
+            HumanMessage(
+                f'{context}\n\n<user_document filename="{filename}"{condensed_attr}>\n{working}\n</user_document>'
+            ),
         ]
     )
     logger.info("document analysed chars=%d ms=%.0f", len(text), (time.perf_counter() - t0) * 1000)

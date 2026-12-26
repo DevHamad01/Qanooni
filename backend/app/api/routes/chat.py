@@ -181,9 +181,7 @@ async def chat_stream(req: ChatRequest, request: Request, user: CurrentUser = De
             yield ev("session", get_store().get_session(session["id"], user.id))
         yield ev("status", {"step": "analyze", "label": STATUS_LABELS["analyze"]})
         try:
-            async for mode, payload in graph.astream(
-                graph_input, config, stream_mode=["updates", "messages"]
-            ):
+            async for mode, payload in graph.astream(graph_input, config, stream_mode=["updates", "messages"]):
                 if await request.is_disconnected():
                     logger.info("client disconnected; stopping generation")
                     break
@@ -234,7 +232,10 @@ async def chat_stream(req: ChatRequest, request: Request, user: CurrentUser = De
         payload = _serialize_message(final) or {}
         logger.info(
             "chat turn done session=%s tokens_streamed=%d sources=%d ms=%.0f",
-            session["id"], streamed_tokens, len(payload.get("sources", [])), (time.perf_counter() - t0) * 1000,
+            session["id"],
+            streamed_tokens,
+            len(payload.get("sources", [])),
+            (time.perf_counter() - t0) * 1000,
         )
         yield ev("done", {**payload, "session_id": session["id"]})
 

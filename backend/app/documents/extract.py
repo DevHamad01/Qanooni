@@ -80,7 +80,9 @@ def _xlsx(data: bytes) -> Extracted:
         for row in ws.iter_rows(values_only=True):
             if any(v is not None for v in row):
                 parts.append(" | ".join("" if v is None else str(v) for v in row))
-    return Extracted("\n".join(parts), len(wb.worksheets), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    return Extracted(
+        "\n".join(parts), len(wb.worksheets), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
 
 
 def _csv(data: bytes) -> Extracted:

@@ -123,7 +123,11 @@ async def analyze(state: AgentState) -> dict:
     queries = [q for q in analysis.search_queries if q.strip()][:3] or [analysis.standalone_question or text]
     logger.info(
         "analysis intent=%s lang=%s category=%s emergency=%s queries=%s",
-        analysis.intent, analysis.language, analysis.legal_category, analysis.is_emergency, queries,
+        analysis.intent,
+        analysis.language,
+        analysis.legal_category,
+        analysis.is_emergency,
+        queries,
     )
     return {
         "language": analysis.language,
@@ -163,9 +167,7 @@ async def grade(state: AgentState) -> dict:
     user_docs = [d for d in docs if d["metadata"].get("kind") == "user_doc"]
     if not law_docs:
         return {"documents": user_docs}
-    excerpts = "\n\n".join(
-        f"[{i}] {d['content'][:700]}" for i, d in enumerate(law_docs)
-    )
+    excerpts = "\n\n".join(f"[{i}] {d['content'][:700]}" for i, d in enumerate(law_docs))
     try:
         llm = structured_llm(RelevanceGrade, "fast")
         result: RelevanceGrade = await llm.ainvoke(
@@ -196,9 +198,7 @@ async def rewrite(state: AgentState) -> dict:
         result: SearchRewrite = await llm.ainvoke(
             [
                 SystemMessage(prompts.REWRITE_SYSTEM),
-                HumanMessage(
-                    f"Question: {state.get('question')}\nPrevious queries: {state.get('search_queries')}"
-                ),
+                HumanMessage(f"Question: {state.get('question')}\nPrevious queries: {state.get('search_queries')}"),
             ]
         )
         queries = result.search_queries
