@@ -111,7 +111,7 @@ API URL) are passed to the browser.
 cd backend
 uv sync                                  # install dependencies
 uv run python -m app.rag.ingest          # optional: the API also indexes on startup
-uv run uvicorn app.main:app --reload --reload-dir app --port 8010
+uv run python -m uvicorn app.main:app --reload --reload-dir app --port 8010
 ```
 
 The first start downloads the embedding and reranker models (about 330 MB, cached in `backend/data/models`).
