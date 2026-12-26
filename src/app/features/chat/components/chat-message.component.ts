@@ -103,8 +103,8 @@ import { MarkdownPipe } from '../../../shared/pipes/markdown.pipe';
                   <lucide-icon [img]="BookIcon" class="w-3.5 h-3.5"></lucide-icon>
                   Sources ({{ m.sources!.length }})
                   <span class="hidden sm:flex flex-wrap gap-1 ml-1 overflow-hidden max-h-5">
-                    @for (s of m.sources!.slice(0, 3); track s.id) {
-                      <span class="px-1.5 rounded bg-secondary text-[10px] font-normal">{{ s.short_title }}</span>
+                    @for (t of sourceTitles(); track t) {
+                      <span class="px-1.5 rounded bg-secondary text-[10px] font-normal">{{ t }}</span>
                     }
                   </span>
                   <lucide-icon [img]="ChevronIcon" class="w-3.5 h-3.5 ml-auto transition-transform" [class.rotate-180]="sourcesOpen()"></lucide-icon>
@@ -166,6 +166,11 @@ export class ChatMessageComponent {
   readonly highlighted = signal<number | null>(null);
   readonly copied = signal(false);
   readonly previousSteps = computed(() => (this.message().steps ?? []).slice(0, -1));
+  /** Distinct law/document names cited, for the collapsed sources header. */
+  readonly sourceTitles = computed(() => {
+    const titles = (this.message().sources ?? []).map((s) => s.short_title || s.title).filter(Boolean);
+    return [...new Set(titles)].slice(0, 3);
+  });
 
   readonly ScaleIcon = Scale;
   readonly UserIcon = User;

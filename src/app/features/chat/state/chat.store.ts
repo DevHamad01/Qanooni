@@ -39,7 +39,7 @@ export class ChatStore {
     this.loadingSession.set(true);
     try {
       const detail = await this.api.getSession(id);
-      if (this.activeId() === id) this.messages.set(detail.messages);
+      if (this.activeId() === id) this.messages.set(withInterruptedTurn(detail.messages));
     } catch (e) {
       this.activeId.set(null);
       throw e;
@@ -159,4 +159,20 @@ export class ChatStore {
       return [...msgs.slice(0, -1), fn(msgs[msgs.length - 1])];
     });
   }
+}
+
+/**
+ * A thread that ends with an unanswered user message means the previous answer was interrupted
+ * (tab closed / reload mid-stream). Show an explicit, retryable placeholder instead of a dangling question.
+ */
+function withInterruptedTurn(messages: ChatMessage[]): ChatMessage[] {
+  if (!messages.length || messages[messages.length - 1].role !== 'user') return messages;
+  return [
+    ...messages,
+    {
+      role: 'assistant',
+      content: '',
+      error: { code: 'interrupted', message: 'This answer was interrupted before it finished. Try again.' },
+    },
+  ];
 }

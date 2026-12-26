@@ -19,7 +19,7 @@
         align-items: center;
         justify-content: center;
         z-index: 9999;
-        transition: opacity 0.5s ease-out;
+        transition: opacity 0.2s ease-out;
       }
       #app-splash.hidden {
         opacity: 0;
@@ -73,7 +73,7 @@
         const splash = document.getElementById('app-splash');
         if (splash) {
           splash.classList.add('hidden');
-          setTimeout(() => splash.remove(), 500);
+          setTimeout(() => splash.remove(), 250);
         }
       });
     </script>

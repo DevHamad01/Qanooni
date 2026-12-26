@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass
 from functools import lru_cache
@@ -26,6 +27,22 @@ from app.rag.vectorstore import get_laws_store, get_user_docs_store
 logger = logging.getLogger(__name__)
 
 RRF_K = 60
+
+_MD_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+_MD_BLOCK = re.compile(r"^\s*(?:#{1,6}|>|[-+*]|\d+\.)\s+", re.MULTILINE)
+_MD_INLINE = re.compile(r"\*\*|__|`|(?<!\w)\*(?!\s)|(?<!\s)\*(?!\w)")
+
+
+def plain_snippet(text: str, limit: int = 420) -> str:
+    """Markdown-free, whitespace-collapsed preview of a chunk for the citation UI."""
+    text = _MD_LINK.sub(r"\1", text)
+    text = _MD_BLOCK.sub("", text)
+    text = _MD_INLINE.sub("", text)
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0]
+    return cut.rstrip(".,;:—- ") + "…"
 
 
 @dataclass
@@ -51,7 +68,7 @@ class RetrievedChunk:
             "short_title": md.get("short_title") or md.get("filename"),
             "section": md.get("section") or (f"Part {md.get('part', 0) + 1}" if md.get("kind") == "user_doc" else ""),
             "category": md.get("category"),
-            "snippet": body[:420].strip(),
+            "snippet": plain_snippet(body),
             "score": round(self.rerank_score if self.rerank_score is not None else self.score, 4),
         }
 

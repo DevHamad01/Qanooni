@@ -134,3 +134,21 @@ def test_rate_limiter():
     with pytest.raises(RateLimitError):
         lim.check("u")
     lim.check("other-user")
+
+
+def test_interrupted_turn_is_replaced_on_retry(client, fake_llm):
+    from langchain_core.messages import HumanMessage
+
+    sid = client.post("/api/chat", json={"message": "FIR question"}).json()["session_id"]
+    graph = client.app.state.graph
+    config = {"configurable": {"thread_id": sid}}
+    # simulate a client that disconnected after the question was checkpointed but before the answer
+    client.portal.call(
+        lambda: graph.aupdate_state(config, {"messages": [HumanMessage("unanswered question")]}, as_node="generate")
+    )
+    history = client.get(f"/api/chat/sessions/{sid}").json()["messages"]
+    assert [m["role"] for m in history] == ["user", "assistant", "user"]
+
+    client.post("/api/chat", json={"message": "unanswered question", "session_id": sid})
+    history = client.get(f"/api/chat/sessions/{sid}").json()["messages"]
+    assert [m["role"] for m in history] == ["user", "assistant", "user", "assistant"]

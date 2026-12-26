@@ -8,7 +8,7 @@ import time
 from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Depends, Request
-from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage
+from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, RemoveMessage
 from pydantic import BaseModel, Field, field_validator
 from sse_starlette.sse import EventSourceResponse
 
@@ -99,11 +99,20 @@ def _attachments(doc_ids: list[str], user: CurrentUser) -> list[dict]:
     return out
 
 
-def _input(req: ChatRequest, attachments: list[dict]) -> dict:
-    return {
-        "messages": [HumanMessage(req.message, additional_kwargs={"attachments": attachments})],
-        "doc_ids": [a["id"] for a in attachments],
-    }
+async def _input(graph, config: dict, req: ChatRequest, attachments: list[dict]) -> dict:
+    """Graph input for a new turn.
+
+    If the previous turn was interrupted (client disconnected before the answer was saved), the thread ends
+    with an unanswered HumanMessage. Drop it so history keeps strict user/assistant alternation and a retry
+    doesn't duplicate the question.
+    """
+    messages: list = []
+    state = await graph.aget_state(config)
+    history = state.values.get("messages", []) if state else []
+    if history and isinstance(history[-1], HumanMessage) and history[-1].id:
+        messages.append(RemoveMessage(id=history[-1].id))
+    messages.append(HumanMessage(req.message, additional_kwargs={"attachments": attachments}))
+    return {"messages": messages, "doc_ids": [a["id"] for a in attachments]}
 
 
 # ------------------------------------------------------------------------------------------- sessions
@@ -145,7 +154,8 @@ async def chat(req: ChatRequest, request: Request, user: CurrentUser = Depends(r
     require_llm()
     session, _ = _resolve_session(req, user)
     attachments = _attachments(req.doc_ids, user)
-    result = await get_graph(request).ainvoke(_input(req, attachments), _config(session["id"], user))
+    graph, config = get_graph(request), _config(session["id"], user)
+    result = await graph.ainvoke(await _input(graph, config, req, attachments), config)
     get_store().touch_session(session["id"], added_messages=2)
     return {"session_id": session["id"], "message": _serialize_message(result["messages"][-1])}
 
@@ -156,6 +166,8 @@ async def chat_stream(req: ChatRequest, request: Request, user: CurrentUser = De
     session, created = _resolve_session(req, user)
     attachments = _attachments(req.doc_ids, user)
     graph = get_graph(request)
+    config = _config(session["id"], user)
+    graph_input = await _input(graph, config, req, attachments)
 
     async def events() -> AsyncIterator[dict]:
         def ev(name: str, data) -> dict:
@@ -170,7 +182,7 @@ async def chat_stream(req: ChatRequest, request: Request, user: CurrentUser = De
         yield ev("status", {"step": "analyze", "label": STATUS_LABELS["analyze"]})
         try:
             async for mode, payload in graph.astream(
-                _input(req, attachments), _config(session["id"], user), stream_mode=["updates", "messages"]
+                graph_input, config, stream_mode=["updates", "messages"]
             ):
                 if await request.is_disconnected():
                     logger.info("client disconnected; stopping generation")

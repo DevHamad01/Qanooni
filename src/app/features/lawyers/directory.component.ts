@@ -77,7 +77,7 @@ export class LawyerCardComponent {
         </div>
 
         <div class="relative mb-4">
-          <lucide-icon [img]="SearchIcon" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"></lucide-icon>
+          <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted-foreground" aria-hidden="true"><lucide-icon [img]="SearchIcon" class="w-4 h-4"></lucide-icon></span>
           <input type="search" placeholder="Search by name, city or speciality…" [ngModel]="q()" (ngModelChange)="onQuery($event)" aria-label="Search lawyers"
             class="w-full pl-11 pr-4 py-3 rounded-xl border border-border/50 bg-card/50 text-sm outline-none focus:border-foreground/25 transition-colors placeholder:text-muted-foreground/60" />
         </div>

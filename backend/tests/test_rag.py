@@ -71,3 +71,15 @@ def test_roman_urdu_query_expansion():
     assert "salary" in expand_query("meri tankhwah nahi mili")
     assert "landlord" in expand_query("malik makan advance wapas nahi kar raha")
     assert expand_query("How do I file an FIR?") is None
+
+
+def test_plain_snippet_strips_markdown_and_truncates():
+    from app.rag.retriever import plain_snippet
+
+    md = "## Section 420\n\n**Cheating** and *dishonestly* inducing — see [PPC](http://x).\n- item one\n- item two"
+    out = plain_snippet(md)
+    assert "**" not in out and "##" not in out and "](" not in out
+    assert out.startswith("Section 420 Cheating and dishonestly inducing")
+    assert "item one item two" in out
+    long = plain_snippet("word " * 200, limit=50)
+    assert len(long) <= 51 and long.endswith("…")

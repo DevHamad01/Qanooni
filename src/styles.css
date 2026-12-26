@@ -1,5 +1,5 @@
 /* ============================================
-   Lawyer.ai — Global Stylesheet
+   Qanooni — Global Stylesheet
    Qanoon AI-inspired Premium Legal Platform
    ============================================ */
 
@@ -102,3 +102,13 @@ body {
 }
 @keyframes md-caret { 50% { opacity: 0; } }
 [dir='rtl'].md ul, [dir='rtl'].md ol { padding-left: 0; padding-right: 1.25rem; }
+
+/* lucide-angular copies the host's classes onto the inner <svg>; keep layout
+   utilities (margin, position, transforms) on the host only so they don't apply twice. */
+lucide-icon > svg {
+  margin: 0 !important;
+  position: static !important;
+  translate: none !important;
+  rotate: none !important;
+  transform: none !important;
+}
