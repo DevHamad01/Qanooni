@@ -1,12 +1,8 @@
-import { envFirebase, envGroqApiKey } from './env-values';
+import { envApiUrl, envFirebase } from './env-values';
 
 export const environment = {
   production: true,
-  apiUrl: 'https://api.lawyer.ai/api',
-  appName: 'Lawyer.ai',
-  appVersion: '1.0.0',
+  apiUrl: envApiUrl,
+  appName: 'Qanoon AI',
   firebase: envFirebase,
-  groq: {
-    apiKey: envGroqApiKey
-  }
 };

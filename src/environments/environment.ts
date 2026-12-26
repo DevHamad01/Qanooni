@@ -1,12 +1,9 @@
-import { envFirebase, envGroqApiKey } from './env-values';
+import { envApiUrl, envFirebase } from './env-values';
 
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:3000/api',
-  appName: 'Lawyer.ai',
-  appVersion: '1.0.0',
+  /** Relative by default: the Angular dev server proxies /api to the FastAPI backend (proxy.conf.json). */
+  apiUrl: envApiUrl,
+  appName: 'Qanoon AI',
   firebase: envFirebase,
-  groq: {
-    apiKey: envGroqApiKey
-  }
 };

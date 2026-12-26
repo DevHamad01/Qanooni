@@ -1,22 +1,12 @@
 import { inject } from '@angular/core';
-import { Router, type CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const authService = inject(AuthService);
+/** Waits for the initial auth state instead of letting users through while it is loading. */
+export const authGuard: CanActivateFn = async (_route, state) => {
+  const auth = inject(AuthService);
   const router = inject(Router);
-
-  // In Qanooni React, AuthContext handles the redirect if authError === 'auth_required'
-  // and we also have ProtectedRoute
-  if (authService.isAuthenticated()) {
-    return true;
-  }
-  
-  if (authService.isLoadingAuth()) {
-    // Ideally we should wait for it, but for a simple guard return a UrlTree or true for now
-    return true; 
-  }
-
-  // Not authenticated, redirect
-  return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url }});
+  await auth.ready;
+  if (auth.isAuthenticated()) return true;
+  return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
 };
