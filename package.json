@@ -9,7 +9,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "api": "cd backend && uv run uvicorn app.main:app --reload --reload-dir app --port 8010",
+    "api:ingest": "cd backend && uv run python -m app.rag.ingest",
+    "api:test": "cd backend && uv run pytest -q",
+    "api:eval": "cd backend && uv run python -m evals.run_eval"
   },
   "private": true,
   "packageManager": "npm@11.13.0",
